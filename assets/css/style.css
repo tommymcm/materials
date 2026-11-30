@@ -607,3 +607,54 @@ details > :not(summary) {
   font-size: 0.85rem;
   color: var(--pico-muted-color);
 }
+
+/* Markdown footnotes (markdown-it-footnote): a superscript number in
+   the text, and the notes collected at the end of the page under a
+   hand-drawn rule, in smaller, muted type. */
+.footnote-ref a {
+  text-decoration: none;
+  padding-inline: 0.1em;
+}
+
+.footnotes {
+  font-size: 0.9rem;
+  color: var(--pico-muted-color);
+}
+
+.footnotes-list {
+  padding-left: 1.25rem;
+}
+
+.footnote-item p {
+  margin-bottom: 0.5rem;
+}
+
+.footnote-backref {
+  text-decoration: none;
+  margin-left: 0.25em;
+}
+
+/* Desktop: footnotes become sidenotes in the right margin (see
+   .sidenote), so the end-of-page list is hidden and the in-text
+   marker no longer needs to jump anywhere. Mobile: the reverse. */
+@media (min-width: 769px) {
+  .footnotes,
+  .footnotes-sep {
+    display: none;
+  }
+
+  .footnote-ref a {
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .footnote-sidenote {
+    display: none;
+  }
+}
+
+/* blockquote */
+blockquote p {
+    margin-bottom: 0;
+}

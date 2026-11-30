@@ -1,0 +1,14 @@
+---
+layout: layouts/base.njk
+---
+
+<article>
+<center>
+<h1>{{ title }}</h1>
+<h3><i>{{ authors }}</i></h3>
+[<a class="no-hover" href="{{ pdf }}" target="_blank">Download</a>]
+</center>
+
+{{content | safe }}
+
+</article>

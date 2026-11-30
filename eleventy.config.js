@@ -3,6 +3,7 @@ const yourName = 'Tommy McMichen';
 const syntaxHighlight = require("@11ty/eleventy-plugin-syntaxhighlight");
 const rss = require("@11ty/eleventy-plugin-rss");
 const nunjucks = require("nunjucks");
+const markdownItFootnote = require("markdown-it-footnote");
 const { execSync } = require('child_process');
 
 module.exports = function(eleventyConfig) {
@@ -11,6 +12,51 @@ module.exports = function(eleventyConfig) {
 
   // Add RSS feed
   eleventyConfig.addPlugin(rss);
+
+  // Markdown footnotes: both `[^label]` references with `[^label]: ...`
+  // definitions and inline `^[note text]` footnotes. Reference markers
+  // render as a plain superscript number instead of "[1]".
+  //
+  // Each footnote is rendered twice: in the usual list at the end of
+  // the page, and as a `.sidenote` (same markup as the {% sidenote %}
+  // shortcode) right after its first reference. CSS shows the
+  // sidenotes on desktop and the end-of-page list on mobile.
+  eleventyConfig.amendLibrary("md", md => {
+    md.use(markdownItFootnote);
+    md.renderer.rules.footnote_caption = (tokens, idx) => {
+      const { id, subId } = tokens[idx].meta;
+      return `${id + 1}${subId > 0 ? `:${subId}` : ""}`;
+    };
+
+    // After the plugin has collected footnote bodies into the block
+    // token stream, remember each body's inline content by footnote id.
+    md.core.ruler.after("footnote_tail", "footnote_sidenotes", state => {
+      const bodies = {};
+      let current = null;
+      for (const token of state.tokens) {
+        if (token.type === "footnote_open") {
+          current = bodies[token.meta.id] = [];
+        } else if (token.type === "footnote_close") {
+          current = null;
+        } else if (current && token.type === "inline") {
+          current.push(token.children);
+        }
+      }
+      state.env.footnoteSidenotes = bodies;
+    });
+
+    const renderRef = md.renderer.rules.footnote_ref;
+    md.renderer.rules.footnote_ref = (tokens, idx, options, env, slf) => {
+      const ref = renderRef(tokens, idx, options, env, slf);
+      const { id, subId } = tokens[idx].meta;
+      const body = env.footnoteSidenotes?.[id];
+      if (subId > 0 || !body) {
+        return ref;
+      }
+      const text = body.map(children => slf.renderInline(children, options, env)).join(" ");
+      return `${ref}<span class="sidenote footnote-sidenote"><sup>${id + 1}</sup> ${text}</span>`;
+    };
+  });
   
   // Copy static assets
   eleventyConfig.addPassthroughCopy("robots.txt");
