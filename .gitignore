@@ -2,3 +2,6 @@ _site
 
 # Bun
 node_modules
+
+# Game builds, downloaded by `make games`
+assets/wasm/

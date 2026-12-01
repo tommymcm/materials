@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - main
+  # Sent by tommymcm/solitaire after it publishes a new web build.
+  repository_dispatch:
+    types: [solitaire-updated]
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:
@@ -21,6 +25,9 @@ jobs:
       
       - name: Setup Typst
         uses: typst-community/setup-typst@v4
+
+      - name: Download game builds
+        run: make games
 
       - name: Build Eleventy site
         run: bun run eleventy
