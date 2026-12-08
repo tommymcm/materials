@@ -23,6 +23,7 @@ module.exports = function(eleventyConfig) {
   // sidenotes on desktop and the end-of-page list on mobile.
   eleventyConfig.amendLibrary("md", md => {
     md.use(markdownItFootnote);
+    md.set({ typographer: true });
     md.renderer.rules.footnote_caption = (tokens, idx) => {
       const { id, subId } = tokens[idx].meta;
       return `${id + 1}${subId > 0 ? `:${subId}` : ""}`;
