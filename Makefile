@@ -2,7 +2,7 @@ NODE=bun run
 ELEVENTY=$(NODE) eleventy
 
 GAMES_URL=https://github.com/tommymcm/solitaire/releases/download/web-latest
-GAMES_FILES=card-capture.js card-capture.wasm
+GAMES_FILES=card-capture.js card-capture.wasm pair-match.js pair-match.wasm
 
 all: build
 
